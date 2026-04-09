@@ -1,10 +1,10 @@
-﻿namespace clinicaMedControl.Models
+﻿namespace ClinicaFds.Model
 {
-    public class Paciente
+    public class PacienteModel
     {
         public string? nome { get; set; }
 
-        public string? cpf { get; set; }
+        public string? crm { get; set; }
 
         public string? telefone { get; set; }
 
@@ -12,16 +12,16 @@
 
         public string? endereco { get; set; }
 
-        public string? prioridade { get; set; }
+        public string? genero { get; set; }
 
         public string? email { get; set; }
 
-        public Paciente( string cpf, string nome, string dataNascimento, string prioridade)
+        public PacienteModel( string crm, string nome, string dataNascimento, string genero)
         {
-            this.cpf = cpf;
+            this.crm = crm;
             this.nome = nome;
             this.dataNascimento = dataNascimento;
-            this.prioridade = prioridade;
+            this.genero = genero;
         }
 
     }
