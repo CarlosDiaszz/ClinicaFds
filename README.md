@@ -36,7 +36,6 @@ Se você for iniciante como eu:
 
 1. Baixe os arquivos clicando no botão verde **"Code"** e depois em **"Download ZIP"**.
 2. Abra os arquivos de código no **Visual Studio**.
-3. Se precisar de ajuda para rodar, pode me mandar uma mensagem!
 
 ---
 
