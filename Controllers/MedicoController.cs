@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ﻿using ClinicaFds.Data;
 using ClinicaFds.Models;
 using ClinicaFds.Services;
@@ -5,10 +6,20 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClinicaFds.Controllers
+=======
+﻿using ClinicaDocMais.Data;
+using ClinicaDocMais.Models;
+using ClinicaDocMais.Services;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace ClinicaDocMais.Controllers
+>>>>>>> eef71f76a45bade61cdfb7a77be760cd96a1e2ed
 {
     [Route("[controller]")]
     [ApiController]
     public class MedicoController : ControllerBase
+<<<<<<< HEAD
 {
     private readonly ClinicaContext _context;
     public MedicoController(ClinicaContext context)
@@ -68,4 +79,68 @@ namespace ClinicaFds.Controllers
     }
 
 }
+=======
+    {
+        private readonly ClinicaContext _context;
+        public MedicoController(ClinicaContext context)
+        {
+            _context = context;
+        }
+
+        public static List<MedicoModel> listaMedicos = new List<MedicoModel>();
+
+        [HttpPost("cadastroMedico")]
+        public async Task<IActionResult> cadastrarMedico([FromBody] MedicoModel medico)
+        {
+            try
+            {
+                if (medico != null)
+                {
+                    
+                    _context.Add(medico);
+                    await _context.SaveChangesAsync();
+
+                    return Ok($"Dr. {medico.nome} cadastrado com sucesso");
+                }
+                else
+                {
+                    throw new Exception("Dados do médico não podem ser nulos");
+                }
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Erro ao cadastrar médico: {ex.Message}");
+            }
+        }
+
+        //listar os médicos
+        [HttpGet("listaMedicos")]
+        public List<MedicoModel> listarMedicos()
+        {
+            return listaMedicos;
+        }
+
+        //editar médico
+        [HttpPut("editarMedico/{crm}")]
+        public string editarMedico([FromBody] MedicoModel medicoEditado, string crm) 
+        {
+            MedicoService medico = new MedicoService();
+            medico.editarMedico(medicoEditado, crm);  
+
+            if (medico == null)
+            {
+                return "Médico não encontrado";
+            }
+            else
+            {
+                return $"Médico de CRM Nº {crm} editado com sucesso";
+            }
+            //ou ele recebe um null caso dê errado
+        }
+
+        //buscar médico
+
+        //excluir médico
+    }
+>>>>>>> eef71f76a45bade61cdfb7a77be760cd96a1e2ed
 }

@@ -1,5 +1,6 @@
 
 
+<<<<<<< HEAD
 using ClinicaFds.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -43,3 +44,48 @@ namespace ClinicaFds
     }
 }
 }
+=======
+using ClinicaDocMais.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace ClinicaDocMais
+{
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            var builder = WebApplication.CreateBuilder(args);
+
+            // Add services to the container.
+            builder.Services.AddDbContext<ClinicaContext>(options =>
+                options.UseMySql(builder.Configuration.GetConnectionString("ConexaoPadrao"), 
+                new MySqlServerVersion(new Version(8, 0, 23))));
+
+            builder.Services.AddControllers();
+            // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+            builder.Services.AddOpenApi();
+            builder.Services.AddSwaggerGen();
+
+            var app = builder.Build();
+
+            // Configure the HTTP request pipeline.
+            if (app.Environment.IsDevelopment())
+            {
+                app.MapOpenApi();
+                app.UseSwagger();
+                app.UseSwaggerUI();
+
+            }
+
+            app.UseHttpsRedirection();
+
+            app.UseAuthorization();
+
+
+            app.MapControllers();
+
+            app.Run();
+        }
+    }
+}
+>>>>>>> eef71f76a45bade61cdfb7a77be760cd96a1e2ed
