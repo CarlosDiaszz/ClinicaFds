@@ -1,12 +1,40 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using ClinicaFds.DTOS;
+using ClinicaFds.Models;
+using ClinicaFds.Model;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ClinicaFds.Controllers
 {
-    public class AgendamentoController : Controller
+    [Route("[controller]")]
+    [ApiController]
+    public class AgendamentoController : ControllerBase
     {
-        public IActionResult Index()
+        public static List<AgendamentoModel> listaDeAgendamentos = new List<AgendamentoModel>();
+
+        [HttpPost("agendarconsulta")]
+        public async Task<IActionResult> AgendarConsulta([FromBody] AgendamentoDTOS dadosAgendamento)
         {
-            return View();
+            //pegar as informações que vieram no corpo da requisição e jogar na lista
+            try
+            {
+                AgendamentoModel agendamento = new AgendamentoModel();
+                agendamento.nomePaciente = dadosAgendamento.paciente?.nome;
+                agendamento.telefonePaciente = dadosAgendamento.paciente?.telefone;
+                agendamento.cpfPaciente = dadosAgendamento.paciente?.cpf;
+                agendamento.nomeMedico = dadosAgendamento.medico?.nome;
+                agendamento.crmMedico = dadosAgendamento.medico?.crm;
+                agendamento.especialidadeMedico = dadosAgendamento.medico?.especialidade;
+                agendamento.dataHoraAgendamento = dadosAgendamento.dataHoraAgendada;
+
+                listaDeAgendamentos.Add(agendamento);
+                return Created();
+
+            }
+            catch (Exception ex)
+            {
+                return BadRequest("Erro Inesperado: " + ex.Message);
+            }
         }
     }
 }

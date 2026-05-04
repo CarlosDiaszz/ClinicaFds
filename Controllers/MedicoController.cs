@@ -1,6 +1,6 @@
-﻿using ClinicaFds.Model;
+﻿using ClinicaFds.Data;
+using ClinicaFds.Models;
 using ClinicaFds.Services;
-using ClinicaFds.Model;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,43 +9,63 @@ namespace ClinicaFds.Controllers
     [Route("[controller]")]
     [ApiController]
     public class MedicoController : ControllerBase
+{
+    private readonly ClinicaContext _context;
+    public MedicoController(ClinicaContext context)
     {
-        public static List<MedicoModel> listaMedicos = new List<MedicoModel>();
+        _context = context;
+    }
 
-        [HttpPost("cadastroMedico")]
-        public string cadastrarMedico([FromBody] MedicoModel medico)
+    public static List<MedicoModel> listaMedicos = new List<MedicoModel>();
+
+    [HttpPost("cadastroMedico")]
+    public async Task<IActionResult> cadastrarMedico([FromBody] MedicoModel medico)
+    {
+        try
         {
-            listaMedicos.Add(medico);
-            return $"Dr. {medico.nome} cadastrado com sucesso";
-        }
-
-        //listar os médicos
-        [HttpGet("listaMedicos")]
-        public List<MedicoModel> listarMedicos()
-        {
-            return listaMedicos;
-        }
-
-        //editar médico
-        [HttpPut("editarMedico/{crm}")]
-        public string editarMedico([FromBody] MedicoModel medicoEditado, string crm)
-        {
-            MedicoService medico = new MedicoService();
-            medico.editarMedico(medicoEditado, crm);
-
-            if (medico == null)
+            if (medico != null)
             {
-                return "Médico não encontrado";
+
+                _context.Add(medico);
+                await _context.SaveChangesAsync();
+
+                return Ok($"Dr. {medico.nome} cadastrado com sucesso");
             }
             else
             {
-                return $"Médico de CRM Nº {crm} editado com sucesso";
+                throw new Exception("Dados do médico não podem ser nulos");
             }
-            //ou ele recebe um null caso dê errado
+        }
+        catch (Exception ex)
+        {
+            return BadRequest($"Erro ao cadastrar médico: {ex.Message}");
+        }
+    }
+
+    // Listar Médicos
+    [HttpGet("listaMedicos")]
+    public List<MedicoModel> listarMedicos()
+    {
+        return listaMedicos;
+    }
+
+    // Editar Médico
+    [HttpPut("editarMedico/{crm}")]
+    public string editarMedico([FromBody] MedicoModel medicoEditado, string crm)
+    {
+        MedicoService medico = new MedicoService();
+        medico.editarMedico(medicoEditado, crm);
+
+        if (medico == null)
+        {
+            return "Médico não encontrado";
+        }
+        else
+        {
+            return $"Médico de CRM Nº {crm} editado com sucesso";
         }
 
-        //buscar médico
-
-        //excluir médico
     }
+
+}
 }

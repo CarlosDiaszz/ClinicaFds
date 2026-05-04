@@ -6,18 +6,16 @@ namespace ClinicaFds.Controllers
     [Route("[controller]")]
     [ApiController]
     public class ConsultasController : ControllerBase
+{
+
+    [HttpGet("atendidosHoje")]
+    public List<string> pacientesAtendidosHoje()
     {
-
-        //Método Http que retorne os pacientes atendidos hoje (nome)
-        [HttpGet("atendidosHoje")]
-        public List<string> pacientesAtendidosHoje()
-        {
-            //a lógica para retornar os nomes dos pacientes (pelo menos 3)
-            List<string> pacientesAtendidosHoje = new List<string>();
-            pacientesAtendidosHoje = ["Giovanni", "Ricardo", "Sérgio"];
-            return pacientesAtendidosHoje;
-        }
-
-
+        List<string> pacientesAtendidosHoje = new List<string>();
+        pacientesAtendidosHoje = ["Giovanni", "Ricardo", "Sérgio"];
+        return pacientesAtendidosHoje;
     }
+
+
+}
 }

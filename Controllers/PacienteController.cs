@@ -1,94 +1,120 @@
-﻿using ClinicaFds.Model;
-using ClinicaFds.Model;
+﻿using ClinicaFds.Data;
+using ClinicaFds.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace ClinicaFds.Controllers
 {
     [ApiController]
     [Route("[controller]")]
-    public class EmergenciaController : Controller
+    public class PacienteController : ControllerBase
+{
+    private readonly ClinicaContext _context;
+    public PacienteController(ClinicaContext context)
     {
-        public static List<PacienteModel> listaPaciente = new List<PacienteModel>();
+        _context = context;
+    }
 
-        [HttpGet("retornoCasa")]
-        public string casa()
+    [HttpPost("cadastrarpaciente")]
+    public async Task<IActionResult> CadastrarPaciente([FromBody] PacienteModel pacienteCadastrado)
+    {
+        try
         {
-            return "casa";
+            _context.Add(pacienteCadastrado);
+            await _context.SaveChangesAsync();
+            return Created();
         }
-
-        [HttpGet("nomePaciente")]
-        public string paciente()
+        catch (Exception ex)
         {
-            string nome = "Giovanni";
-            return "Paciente: " + nome;
-        }
-
-        [HttpGet("listaPacientes")]
-        public List<string> listaNome()
-        {
-            List<string> listaPacientes = new List<string>();
-            listaPacientes = ["Giovanni", "Carlos", "Pedro"];
-            return listaPacientes;
-        }
-
-        [HttpGet("pacientes")]
-        public List<PacienteModel> listarPaciente()
-        {
-            PacienteModel novoPaciente = new PacienteModel("1019210", "Giovanni", "10/04/1999", "Vermelha");
-            listaPaciente.Add(novoPaciente);
-            novoPaciente = new PacienteModel("1020220", "Eduarda", "15/03/1990", "Verde");
-            listaPaciente.Add(novoPaciente);
-            return listaPaciente;
-        }
-
-        [HttpGet("buscaPaciente/{id}")]
-        public PacienteModel? buscarPaciente(string id)
-        {
-            foreach (var paciente in listaPaciente)
-            {
-                if (paciente.cpf == id)
-                {
-                    return paciente;
-                }
-            }
-
-            return null;
-        }
-
-        [HttpPut("editarPaciente/{id}")]
-        public string editarPaciente([FromBody] PacienteModel pacienteEditado, string id)
-        {
-            foreach (var paciente in listaPaciente)
-            {
-                if (paciente.cpf == id)
-                {
-                    paciente.cpf = pacienteEditado.cpf;
-                    paciente.nome = pacienteEditado.nome;
-                    paciente.telefone = pacienteEditado.telefone;
-                    paciente.email = pacienteEditado.email;
-                    paciente.prioridade = pacienteEditado.prioridade;
-                    paciente.dataNascimento = pacienteEditado.dataNascimento;
-                    paciente.endereco = pacienteEditado.endereco;
-                    return $"Paciente {paciente.nome}, cpf anterior: {id} editado com sucesso";
-                }
-            }
-
-            return "Paciente não encontrado.";
-        }
-
-        [HttpDelete("deletarPaciente/{id}")]
-        public string deletarPaciente(string id)
-        {
-            foreach (var paciente in listaPaciente)
-            {
-                if (paciente.cpf == id)
-                {
-                    listaPaciente.Remove(paciente);
-                    return $"Paciente com cpf: {id} deletado com sucesso";
-                }
-            }
-            return "Paciente não encontrado";
+            return BadRequest("Erro Inesperado: " + ex.Message);
         }
     }
+
+    [HttpGet("buscaPaciente/{cpf}")]
+    public async Task<IActionResult> buscaPaciente(string cpf)
+    {
+        try
+        {
+            PacienteModel? pacienteEncontrado = await _context.Pacientes.FindAsync(cpf);
+            return Ok(pacienteEncontrado);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
+
+    }
+
+    [HttpGet("listarpacientes")]
+    public async Task<IActionResult> ListarPacientes()
+    {
+        try
+        {
+            var listaPacientes = await _context.Pacientes.ToListAsync();
+            return Ok(listaPacientes);
+
+        }
+        catch (Exception ex)
+        {
+            return BadRequest("Erro. " + ex.Message);
+        }
+    }
+
+    [HttpGet("buscarPaciente/{nome}")]
+    public async Task<IActionResult> BuscarPaciente(string nome)
+    {
+        try
+        {
+            var listaBuscaPaciente = await _context.Pacientes.Where(p => p.nome.Contains(nome)).ToListAsync();
+            return Ok(listaBuscaPaciente);
+
+        }
+        catch (Exception ex)
+        {
+            return BadRequest("Erro. " + ex.Message);
+        }
+    }
+
+
+    [HttpPut("editarPaciente/{cpf}")]
+    public async Task<IActionResult> editarPaciente([FromBody] PacienteModel pacienteEditado, string cpf)
+    {
+        try
+        {
+            _context.Pacientes.Update(pacienteEditado);
+            await _context.SaveChangesAsync();
+            return Ok(pacienteEditado);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    [HttpDelete("deletarPaciente/{cpf}")]
+    public async Task<IActionResult> deletarPaciente(string cpf)
+    {
+        try
+        {
+            //se o paciente existir no meu banco de dados, eu deleto, caso contrario eu retorno um erro 
+            PacienteModel? pacienteEncontrado = await _context.Pacientes.FindAsync(cpf);
+
+            if (pacienteEncontrado != null)
+            {
+                _context.Pacientes.Remove(pacienteEncontrado);
+                await _context.SaveChangesAsync();
+                return NoContent();
+            }
+            else
+            {
+                throw new Exception($"Paciente de CPF: {cpf} não existe");
+            }
+        }
+        catch (Exception ex)
+        {
+            return BadRequest("Erro. " + ex.Message);
+        }
+    }
+}
 }
